@@ -39,8 +39,8 @@ tim — pelajaran v2). Crowd 140px = 17,5% tinggi frame (≤25% — pelajaran v2
 | # | File | State | Skor | Jam | md5 |
 |---|---|---|---|---|---|
 | 1 | 01-cover.jpg | COVER = momen gol dari through pass | BLU 2–1 RED | 34:24 | f729ed3bf87b023c475b32a2a229174a |
-| 2 | 02-buildup.jpg | build-up, lane preview ke belakang garis RED | BLU 1–1 RED | 34:12 | d7a42895d29f31c363fe7ee31b63f366 |
-| 3 | 03-split.jpg | THE SPLIT, bola di tengah lane | BLU 1–1 RED | 34:18 | 6c37bb17addf689a128c7532b86df88d |
+| 2 | 02-buildup.jpg | build-up, lane preview ke RUANG KOSONG belakang garis RED | BLU 1–1 RED | 34:12 | 56c97770446cb6db741fffe7e0459b2d |
+| 3 | 03-split.jpg | THE SPLIT, #9 lewati garis + 1v1 lawan kiper | BLU 1–1 RED | 34:18 | 433f1c6ab9a801934903ec1c5eec6d47 |
 | 4 | 04-fulltime.jpg | FULL TIME, assists 2 | BLU 2–1 RED | 90:00 | 09387d6d7ca3562ad53ef37b89878d34 |
 
 Semua 1280×800, JPEG ~130–142 KB (< 256 KiB). Cover: bola DI DALAM jala
@@ -85,13 +85,21 @@ jangkar bekerja di 300px.
 
 ## Tes
 
-`node --test tests/through.test.mjs` — **19/19 lolos**, termasuk: lead point
+`node --test tests/through.test.mjs` — **21/21 lolos** (19 lama + 2 baru untuk restage fixer: lane buildup berakhir di ruang kosong ≥150px dari semua pemain RED + lane ≥50px dari tiap bek; split menunjukkan 1v1 — #9 lewati garis, bola di lane di ruang kosong ≥150px dari bek terdekat, bola di antara #9 dan kiper yang maju), termasuk: lead point
 70px di depan penerima, pick receiver (paling maju + berlari, bukan kiper),
 SPLIT butuh ≥2 bek tertinggal, boost 1,45×, intersep lane (jarak titik–
 segmen), shot velocity ∝ power, goal hanya di dalam mulut + kotak jala,
 jam 120 dtk → 90:00, kickoff 5v5, through pass memilih #9 + lane + switch
 kontrol, dan validasi keempat shot state (skor, jam, bola di dalam frame,
 lane, kiper kuning, banner, dive-centre kiper cover di dalam mulut gawang).
+
+## FIXER restage shot 2–3 (satu variabel: bukti SPLIT visual, 8 Des ~15:05–15:25 WIB)
+
+Kelemahan tertajam DeepSeek: bukti SPLIT bertumpu pada tag teks — arrowhead lane shot 2 berhenti ~85px dari bek #8 (terbaca "pass ke pemain yang dijaga") dan rantai SPLIT → 1v1 → gol tidak pernah ditunjukkan dalam satu frame. Restage HANYA staging shot 2–3 (main.ts TIDAK disentuh; shot 1 + 4 byte-identik):
+
+- Shot 2: lane (620,528) → (952,430), arrowhead ≥195px dari SEMUA pemain RED (#8 dipindah ke (1010,690)); lane menembus celah #3/#5 ≥59px dari tiap bek; #9 (885,450) berlari DI ATAS lane menuju ruang kosong itu.
+- Shot 3: #9 (960,465) sudah lewati garis (4 bek RED di belakangnya), bola (1000,461) di dalam lane 40px di depan kaki #9 dan 225px dari bek terdekat, kiper maju ke (1085,480) — #9 → bola → kiper = 1v1 dalam frame yang sama; lane menembus celah ≥92px dari tiap bek; #5 digeser ke (815,590) supaya celah terbuka.
+- Tes 19 → 21 (2 tes baru mengunci geometri restage, lihat §Tes). Cek 300px ulang: lane shot 2 terbaca ke ruang kosong; SPLIT! + 1v1 terbaca di shot 3; pemain tetap humanoid. Grader gate ulang LOLOS (lihat bawah). Dossier sha BARU `6c352efb67ea712a53fdcbc9ae805fc170b46a88568c42fc14fc6ae4945a6ae3` (808.954 byte).
 
 ## Satu perbaikan pasca-cek-visual (satu variabel: posisi kiper cover)
 
@@ -104,24 +112,23 @@ kanan dekat tiang, bola di jala tepat di luar kakinya — jelas menyelam ke
 arah yang salah. 02–04 BYTE-IDENTIK setelah perbaikan (hanya 01-cover.jpg
 berubah); tes tetap 19/19.
 
-## Grader gate (wajib, LOLOS 8 Des ~15:58 WIB)
+## Grader gate (wajib, LOLOS 8 Des ~15:58 WIB; DIULANG pasca-restage ~15:25 WIB)
 
-Fresh extract bundle di /tmp/grader-test-v3/bundle (read-only, chmod a+rX
-+ a-w; catatan: percobaan pertama gagal MODULE_NOT_FOUND karena direktori
-induk /tmp/grader-test-v3 bermode 770 — diperbaiki chmod 0755 pada induk;
-bukan masalah kode), dijalankan sebagai uid 65534 (nobody, setpriv),
+Fresh extract bundle di /tmp/grader-test-v3f/bundle (read-only, chmod a+rX
++ a-w), dijalankan sebagai uid 65534 (nobody, setpriv),
 dari CWD `/` (bukan repo dir), tanpa argumen, `MAKEFUN_OUTPUT_DIR=
-/tmp/grader-test-v3/output{1,2}` (mode 0777):
+/tmp/grader-test-v3f/output{1,2}` (mode 0777):
 - Run 1 exit 0, run 2 exit 0, kedua run byte-identik, identik dengan out/
-  lokal. Dossier sha256:
-  `4d549dba8dfe620a28612c873e2884c2a7ac98f6952c3146a60d4b71aaade0a8`
+  lokal. Dossier sha256 (BARU pasca-restage):
+  `6c352efb67ea712a53fdcbc9ae805fc170b46a88568c42fc14fc6ae4945a6ae3`
+  (sha lama pra-restage: 4d549dba8dfe620a28612c873e2884c2a7ac98f6952c3146a60d4b71aaade0a8)
 - main.ts: TIDAK PERNAH rmSync/rmdirSync/chmodSync direktori output itu
   sendiri (rmSync hanya `join(dir, entry)` di dalam direktori); semua path
   sumber dari import.meta.url; argv kosong = mode default, bukan error.
 
 ## Dossier
 
-- `out/dossier.json` 807.623 byte (< 1,5 MiB), schema makefun/dossier/v1.
+- `out/dossier.json` 808.954 byte (< 1,5 MiB), schema makefun/dossier/v1 (pasca-restage; pra-restage 807.623 byte).
 - Source files: 13 (game/index.html + 12 src), vendored: 0, assets: none.
 - Deterministik: dua run lokal `MAKEFUN_OUTPUT_DIR=out|out2 node main.ts`
   byte-identik (diff -r kosong), dan sama dengan dua run grader-gate.

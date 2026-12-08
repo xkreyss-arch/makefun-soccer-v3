@@ -108,12 +108,15 @@ function shotCover() {
 
 // --- Shot 2: BUILD-UP. The passer about to split the line. --------------
 // #10 on the ball in midfield; the gold lane preview runs from his foot
-// to the space BEHIND the three-man RED line; #9 is already running into
-// it (run arrow); the RED keeper holds his line. No banner.
+// to EMPTY SPACE behind the three-man RED line — the arrowhead stops
+// ~200px from every RED player (never near a marked man: the old lane
+// ended ~85px from RED #8 and read as a pass to a marked player). #9 is
+// already running along the lane into that space (run arrow); the RED
+// keeper holds his line. No banner.
 function shotBuildup() {
   const m = baseMatch(1, 1, 34, 12);
   const passer = makePlayer("blu", 10, "midfield", 620, 540, "kick", 1);
-  const runner = makePlayer("blu", 9, "forward", 880, 500, "run", 1, { vx: 1, vy: -0.1 });
+  const runner = makePlayer("blu", 9, "forward", 885, 450, "run", 1, { vx: 1, vy: -0.3 });
   m.players = [
     makePlayer("blu", 1, "keeper", 150, 508, "stand", 1),
     makePlayer("blu", 2, "defender", 420, 400, "stand", 1),
@@ -124,40 +127,44 @@ function shotBuildup() {
     makePlayer("red", 3, "defender", 760, 380, "stand", -1),
     makePlayer("red", 5, "defender", 790, 540, "stand", -1),
     makePlayer("red", 7, "defender", 760, 680, "stand", -1),
-    makePlayer("red", 8, "forward", 980, 560, "stand", -1),
+    makePlayer("red", 8, "forward", 1010, 690, "stand", -1),
   ];
   m.controlled = passer;
-  m.lane = computeLane({ x: 620, y: 528 }, { x: 950, y: 480 });
-  m.pass = { receiver: runner, target: { x: 950, y: 480 }, split: false };
+  m.lane = computeLane({ x: 620, y: 528 }, { x: 952, y: 430 });
+  m.pass = { receiver: runner, target: { x: 952, y: 430 }, split: false };
   m.ball = { x: 638, y: 538, vx: 0, vy: 0, owner: passer, state: "held" };
   return m;
 }
 
 // --- Shot 3: THE SPLIT. The ball is mid-lane, the line is broken. -------
-// Ball in the middle of the gold lane; #9 running past the line to meet
-// it; two RED defenders BEHIND the ball (x < ball x), half-turned; the
-// one-word SPLIT! tag pinned to the broken line; the keeper coming off
-// his line. No big banner.
+// #9 has ALREADY run past the line (all four RED outfielders behind him)
+// and meets the ball in open space on the lane, 40px ahead of his feet —
+// the ball is 225px from the nearest defender, never at a defender's
+// feet. The keeper has come off his line: ball between #9 and the keeper
+// is the 1v1 the through ball creates, in the same frame as the split.
+// The lane threads the gap between #3 and #5 (≥92px from every defender),
+// never through a defender. The one-word SPLIT! tag is pinned to the
+// broken line; the keeper coming off his line. No big banner.
 function shotSplit() {
   const m = baseMatch(1, 1, 34, 18);
   const passer = makePlayer("blu", 10, "midfield", 620, 545, "kick", 1);
-  const runner = makePlayer("blu", 9, "forward", 935, 495, "run", 1, { vx: 1, vy: -0.05 });
+  const runner = makePlayer("blu", 9, "forward", 960, 465, "run", 1, { vx: 1, vy: -0.15 });
   m.players = [
     makePlayer("blu", 1, "keeper", 150, 508, "stand", 1),
     makePlayer("blu", 2, "defender", 420, 400, "stand", 1),
     makePlayer("blu", 4, "defender", 430, 660, "stand", 1),
     passer,
     runner,
-    makePlayer("red", 1, "keeper", 1085, 508, "run", -1),
-    makePlayer("red", 3, "defender", 760, 380, "turn", -1),
-    makePlayer("red", 5, "defender", 800, 520, "turn", -1),
-    makePlayer("red", 7, "defender", 830, 640, "turn", -1),
-    makePlayer("red", 8, "forward", 1000, 620, "stand", -1),
+    makePlayer("red", 1, "keeper", 1085, 480, "run", -1),
+    makePlayer("red", 3, "defender", 750, 375, "turn", -1),
+    makePlayer("red", 5, "defender", 815, 590, "turn", -1),
+    makePlayer("red", 7, "defender", 830, 655, "turn", -1),
+    makePlayer("red", 8, "forward", 920, 690, "turn", -1),
   ];
   m.controlled = passer;
-  m.lane = computeLane({ x: 620, y: 533 }, { x: 1010, y: 490 });
-  m.pass = { receiver: runner, target: { x: 1010, y: 490 }, split: true };
-  m.ball = { x: 880, y: 500, vx: 0, vy: 0, owner: null, state: "pass" };
+  m.lane = computeLane({ x: 620, y: 533 }, { x: 1029, y: 455 });
+  m.pass = { receiver: runner, target: { x: 1029, y: 455 }, split: true };
+  m.ball = { x: 1000, y: 461, vx: 0, vy: 0, owner: null, state: "pass" };
   m.splitShown = true;
   m.splitTag = { x: 800, y: 440 };
   return m;

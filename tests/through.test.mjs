@@ -160,6 +160,49 @@ test("the split shot leaves two RED defenders behind the ball", () => {
   assert.ok(split.lane.to.x > 790);
 });
 
+// --- The SPLIT proof is visual, not textual (fixer restage) ---------------
+test("buildup lane ends in empty space, never near a marked man", () => {
+  const buildup = buildShotMatch(2);
+  const reds = buildup.players.filter((p) => p.team === "red");
+  // Arrowhead >=150px from every RED player: it points at space, not at #8.
+  for (const r of reds) {
+    assert.ok(Math.hypot(buildup.lane.to.x - r.x, buildup.lane.to.y - r.y) >= 150,
+      `lane arrowhead ${Math.hypot(buildup.lane.to.x - r.x, buildup.lane.to.y - r.y).toFixed(0)}px from RED #${r.number}`);
+  }
+  // The lane threads the defensive line, never through a defender.
+  for (const r of reds.filter((p) => p.role !== "keeper")) {
+    assert.ok(distanceToLane(r, buildup.lane) >= 50,
+      `lane ${distanceToLane(r, buildup.lane).toFixed(0)}px from RED #${r.number}`);
+  }
+  // #9 runs along the lane into that space.
+  const nine = buildup.players.find((p) => p.team === "blu" && p.number === 9);
+  assert.ok(distanceToLane(nine, buildup.lane) < 15);
+  assert.ok(nine.x > 790, "#9 is already past the RED line");
+});
+
+test("split shot shows the 1v1: #9 past the line, ball in space on the lane", () => {
+  const split = buildShotMatch(3);
+  const nine = split.players.find((p) => p.team === "blu" && p.number === 9);
+  const keeper = split.players.find((p) => p.team === "red" && p.role === "keeper");
+  const reds = split.players.filter((p) => p.team === "red" && p.role !== "keeper");
+  // #9 has clearly passed the line: >=2 defenders behind HIM, not just the ball.
+  assert.ok(reds.filter((p) => p.x < nine.x).length >= 2);
+  // The ball is in the lane, in open space — not at a defender's feet.
+  assert.ok(distanceToLane(split.ball, split.lane) < 15);
+  const nearestDef = Math.min(...reds.map((p) => Math.hypot(split.ball.x - p.x, split.ball.y - p.y)));
+  assert.ok(nearestDef >= 150, `ball ${nearestDef.toFixed(0)}px from nearest defender`);
+  // The ball is ahead of #9's feet, and the keeper has come off his line:
+  // #9 — ball — keeper is the 1v1, in this frame.
+  assert.ok(split.ball.x > nine.x);
+  assert.ok(keeper.x < 1100, "keeper has advanced off his line");
+  assert.ok(split.ball.x > nine.x && split.ball.x < keeper.x);
+  // The lane threads the gap, never through a defender.
+  for (const r of reds) {
+    assert.ok(distanceToLane(r, split.lane) >= 50,
+      `lane ${distanceToLane(r, split.lane).toFixed(0)}px from RED #${r.number}`);
+  }
+});
+
 test("one player scale everywhere (the v2 half-size #8 cannot recur)", () => {
   assert.equal(playerHeight(), 96);
 });
